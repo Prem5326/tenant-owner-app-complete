@@ -36,7 +36,6 @@ export default function Signup() {
         <select className="w-full p-2 mb-3 border rounded" value={role}
           onChange={(e) => setRole(e.target.value)}>
           <option value="tenant">Tenant</option>
-          <option value="owner">Owner</option>
         </select>
         <input className="w-full p-2 mb-3 border rounded" placeholder="Phone Number" value={phone}
           onChange={(e) => setPhone(e.target.value)} />

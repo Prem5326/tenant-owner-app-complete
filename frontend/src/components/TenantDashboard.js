@@ -1,17 +1,26 @@
-import React from 'react';
+import React from "react";
+import { useNavigate } from "react-router-dom";
 
-function TenantDashboard() {
+const TenantDashboard = () => {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("role");
+    localStorage.removeItem("userId");
+    navigate("/login");
+  };
+
   return (
-    <div className="p-10 bg-white min-h-screen">
-      <h2 className="text-3xl font-bold mb-6">Tenant Dashboard</h2>
-      <ul className="list-disc ml-5 space-y-2 text-lg">
-        <li>Make rent payments</li>
-        <li>Check rent status (Paid / Unpaid)</li>
-        <li>Raise a complaint to the owner</li>
-        <li>See owner's notifications</li>
-      </ul>
+    <div>
+      <h2 className="text-2xl font-bold">Welcome, Tenant</h2>
+      <button
+        onClick={handleLogout}
+        className="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+      >
+        Logout
+      </button>
     </div>
   );
-}
+};
 
 export default TenantDashboard;
