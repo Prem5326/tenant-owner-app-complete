@@ -1,70 +1,71 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-function Login() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+export default function Login() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const handleLogin = async () => {
-  try {
+  const handleLogin = async (e) => {
+    e.preventDefault();
     const res = await fetch("http://localhost:5000/api/auth/login", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ username, password })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
     });
 
     if (!res.ok) {
-      alert("Invalid login");
-      return;
+      const err = await res.text();
+      return alert(`Login failed: ${err}`);
     }
 
     const data = await res.json();
+    const { role, userId } = data;
 
-    // Optional: Save user role or token to localStorage
-    localStorage.setItem("role", data.role);
-    localStorage.setItem("userId", data.userId);
+    // Store in localStorage if needed
+    localStorage.setItem("userId", userId);
+    localStorage.setItem("role", role);
 
-    if (data.role === "owner") navigate('/owner');
-    else if (data.role === "tenant") navigate('/tenant');
-    else alert("Unknown role");
-
-  } catch (err) {
-    console.error("Login error:", err);
-    alert("Login failed. Please try again.");
-  }
-};
-
+    if (role === "owner") {
+      navigate("/owner");
+    } else if (role === "tenant") {
+      navigate("/tenant");
+    } else {
+      alert("Unknown role");
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
-      <div className="bg-white p-8 rounded shadow-md w-96">
-        <h1 className="text-2xl font-bold mb-4 text-center">Login</h1>
+      <form onSubmit={handleLogin} className="bg-white p-8 rounded shadow-md w-96">
+        <h2 className="text-2xl font-bold mb-4 text-center">Login</h2>
         <input
-          type="text"
+          className="w-full p-2 mb-3 border rounded"
           placeholder="Username"
-          className="w-full p-2 mb-4 border border-gray-300 rounded"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
         <input
+          className="w-full p-2 mb-3 border rounded"
           type="password"
           placeholder="Password"
-          className="w-full p-2 mb-4 border border-gray-300 rounded"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button
-          onClick={handleLogin}
-          className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600"
-        >
+        <button className="w-full bg-blue-500 text-white py-2 rounded hover:bg-blue-600">
           Login
         </button>
-      </div>
+
+        <p className="mt-4 text-center">
+          Don't have an account?{" "}
+          <span
+            className="text-green-600 font-semibold cursor-pointer"
+            onClick={() => navigate("/signup")}
+          >
+            Sign Up
+          </span>
+        </p>
+      </form>
     </div>
   );
 }
-
-export default Login;
